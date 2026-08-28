@@ -20,8 +20,8 @@ async def send_order_email(
 ):
     message = EmailMessage()
 
-    from_name = os.getenv("MAIL_FROM_NAME", "GSTSOF")
-    from_address = os.getenv("MAIL_FROM_ADDRESS", "no-reply@gstsof.com")
+    from_name = os.getenv("MAIL_FROM_NAME", "Test")
+    from_address = os.getenv("MAIL_FROM_ADDRESS", "no-reply@test.com")
 
     message["From"] = f"{from_name} <{from_address}>"
     message["To"] = to
