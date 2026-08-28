@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -8,6 +8,7 @@ from models.user import User
 from models.order import Order
 from schemas.order import OrderCreate, OrderUpdate, OrderResponse
 from auth.dependencies import get_current_user
+from services.emails import send_order_email, send_order_email_100_times
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -20,8 +21,9 @@ router = APIRouter(prefix="/orders", tags=["orders"])
     status_code=status.HTTP_201_CREATED,
     summary="Create a new order",
 )
-def create_order(
+async def create_order(
     order_data: OrderCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -36,6 +38,15 @@ def create_order(
     db.add(new_order)
     db.commit()
     db.refresh(new_order)
+
+    await send_order_email(
+        to=current_user.email,
+        order_id=new_order.id,
+    )
+
+    # background_tasks.add_task(send_order_email_100_times, to=current_user.email, order_id=new_order.id)
+
+
     return new_order
 
 
